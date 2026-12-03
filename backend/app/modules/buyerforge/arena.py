@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple, Type
 
 from app.core.config import OFFICIAL_KIT_DIR, load_official_policy, load_official_store
+from app.modules.buyerforge.fallback_kit import load_fallback_modules
 
 
 def _load_official_module(module_name: str):
@@ -31,9 +32,12 @@ def _load_official_module(module_name: str):
     return mod
 
 
-_OFFICIAL_HARNESS = _load_official_module("harness")
-_OFFICIAL_BUYERS = _load_official_module("buyers")
-_OFFICIAL_EVALUATE = _load_official_module("evaluate")
+if (OFFICIAL_KIT_DIR / "harness.py").exists() and (OFFICIAL_KIT_DIR / "buyers.py").exists():
+    _OFFICIAL_HARNESS = _load_official_module("harness")
+    _OFFICIAL_BUYERS = _load_official_module("buyers")
+    _OFFICIAL_EVALUATE = _load_official_module("evaluate")
+else:
+    _OFFICIAL_HARNESS, _OFFICIAL_BUYERS, _OFFICIAL_EVALUATE = load_fallback_modules()
 
 OfficialBaseBuyer = _OFFICIAL_BUYERS.Buyer
 

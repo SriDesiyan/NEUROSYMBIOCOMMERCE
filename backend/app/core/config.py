@@ -13,13 +13,19 @@ from typing import Any, Dict
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]  # .../backend
 PROJECT_ROOT = PACKAGE_ROOT.parent  # .../NeuroSymbioCommerce
-WORKSPACE_ROOT = PROJECT_ROOT.parent  # .../D:/NEUROSYMBIOCOMMERCE
+WORKSPACE_ROOT = PROJECT_ROOT.parent
 OFFICIAL_KIT_DIR = WORKSPACE_ROOT / "ps2-selling-to-machines-no-rezolve" / "ps2-selling-to-machines"
+BUNDLED_DATA_DIR = PACKAGE_ROOT / "app" / "data"
+
+
+def is_vercel_runtime() -> bool:
+    """Detect whether code is executing inside a Vercel Serverless Function environment."""
+    return bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
 
 
 @dataclass(frozen=True)
 class AppConfig:
-    """Runtime configuration loaded from environment variables with safe local defaults."""
+    """Runtime configuration loaded from environment variables with safe local & Vercel defaults."""
 
     app_env: str
     mode: str
@@ -44,23 +50,29 @@ class AppConfig:
         policy_env = os.getenv("NSC_POLICY_PATH")
         sqlite_env = os.getenv("NSC_SQLITE_PATH")
 
-        store_path = (
-            Path(store_env).resolve()
-            if store_env
-            else (OFFICIAL_KIT_DIR / "store.csv").resolve()
-        )
-        policy_path = (
-            Path(policy_env).resolve()
-            if policy_env
-            else (OFFICIAL_KIT_DIR / "policy.json").resolve()
-        )
-        sqlite_path = (
-            Path(sqlite_env).resolve()
-            if sqlite_env
-            else (PACKAGE_ROOT / "dealtrace.db").resolve()
-        )
+        if store_env:
+            store_path = Path(store_env).resolve()
+        elif (OFFICIAL_KIT_DIR / "store.csv").exists():
+            store_path = (OFFICIAL_KIT_DIR / "store.csv").resolve()
+        else:
+            store_path = (BUNDLED_DATA_DIR / "store.csv").resolve()
+
+        if policy_env:
+            policy_path = Path(policy_env).resolve()
+        elif (OFFICIAL_KIT_DIR / "policy.json").exists():
+            policy_path = (OFFICIAL_KIT_DIR / "policy.json").resolve()
+        else:
+            policy_path = (BUNDLED_DATA_DIR / "policy.json").resolve()
+
+        if sqlite_env:
+            sqlite_path = Path(sqlite_env).resolve()
+        elif is_vercel_runtime():
+            sqlite_path = Path("/tmp/dealtrace.db")
+        else:
+            sqlite_path = (PACKAGE_ROOT / "dealtrace.db").resolve()
+
         return cls(
-            app_env=os.getenv("APP_ENV", "development"),
+            app_env=os.getenv("APP_ENV", "production" if is_vercel_runtime() else "development"),
             mode=os.getenv("NSC_MODE", "simulation"),
             sqlite_path=sqlite_path,
             store_path=store_path,

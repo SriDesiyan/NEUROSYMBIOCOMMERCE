@@ -14,6 +14,7 @@ from app.core.config import (
     AppConfig,
     PROJECT_ROOT,
     compute_policy_version,
+    is_vercel_runtime,
     load_official_policy,
     load_official_store,
 )
@@ -25,14 +26,14 @@ from app.modules.buyerforge.arena import (
     run_batch_arena,
     run_security_test_suite,
 )
-from app.modules.cartloom.optimizer import ORTOOLS_AVAILABLE, CartLoomOptimizer
-from app.modules.dealtrace.ledger import DealTraceLedger, EventBus
-from app.modules.ruleseal.engine import RuleSealEngine
-from benchmarks.baselines.sellers import (
+from app.modules.buyerforge.baselines import (
     FixedListBaselineSeller,
     GeometricConcessionSeller,
     TimeBasedConcessionSeller,
 )
+from app.modules.cartloom.optimizer import ORTOOLS_AVAILABLE, CartLoomOptimizer
+from app.modules.dealtrace.ledger import DealTraceLedger, EventBus
+from app.modules.ruleseal.engine import RuleSealEngine
 from seller_agent import NeuroSymbioSeller
 
 
@@ -429,7 +430,7 @@ class CommerceEngineService:
             store=self.store,
             policy=self.policy,
         )
-        results_dir = PROJECT_ROOT / "results"
+        results_dir = Path("/tmp/results") if is_vercel_runtime() else (PROJECT_ROOT / "results")
         results_dir.mkdir(parents=True, exist_ok=True)
         (results_dir / "security_test_results.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
         return res
@@ -536,7 +537,7 @@ class CommerceEngineService:
             "suite": "official",
             "systems": comparisons,
         }
-        results_dir = PROJECT_ROOT / "results"
+        results_dir = Path("/tmp/results") if is_vercel_runtime() else (PROJECT_ROOT / "results")
         results_dir.mkdir(parents=True, exist_ok=True)
         (results_dir / "ablation_results.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
         return payload

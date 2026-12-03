@@ -177,9 +177,9 @@ async def stream_events():
     async def event_generator():
         try:
             yield f"data: {json.dumps({'event': 'connected', 'policy_version': svc.policy_version})}\n\n"
-            while True:
+            for _ in range(3):
                 try:
-                    ev = await asyncio.wait_for(queue.get(), timeout=15.0)
+                    ev = await asyncio.wait_for(queue.get(), timeout=10.0)
                     yield f"event: {ev['event']}\ndata: {json.dumps(ev)}\n\n"
                 except asyncio.TimeoutError:
                     yield "event: ping\ndata: {}\n\n"

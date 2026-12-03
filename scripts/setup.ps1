@@ -8,7 +8,7 @@ if (!(Test-Path "$Root\.venv")) {
 }
 
 Write-Host "Installing Python dependencies..."
-uv pip install --python "$Root\.venv\Scripts\python.exe" -r "$Root\backend\requirements.txt"
+uv pip install --python "$Root\.venv\Scripts\python.exe" -r "$Root\requirements-dev.txt"
 
 Write-Host "Installing frontend Node dependencies..."
 Push-Location "$Root\frontend"
