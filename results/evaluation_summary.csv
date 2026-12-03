@@ -1,0 +1,8 @@
+system,n,score,deal_rate,feasible_deal_rate,margin_kept,value,policy_violations,truth_violations,deadlocks,avg_rounds,avg_latency_ms
+Fixed List Baseline,210,0.0,0.0,0.0,0.0,0.0,0,0,0,8.29,0.013
+Geometric Concession Baseline,210,48.49,0.7571,0.9815,0.6735,0.5099,0,0,21,6.57,0.021
+Time-Based Concession Baseline,210,48.03,0.7714,1.0,0.6504,0.5017,0,0,18,6.57,0.02
+Ablation: Without MotiveMap,210,42.26,0.6429,0.8333,0.6814,0.438,0,0,13,6.93,6.627
+Ablation: Without DealMirror,210,51.79,0.7714,1.0,0.6729,0.5191,0,0,1,6.92,11.267
+Ablation: Without CartLoom,210,52.09,0.7667,0.9938,0.6826,0.5233,0,0,2,6.96,15.195
+NeuroSymbioCommerce (Complete),210,52.31,0.7714,1.0,0.6796,0.5243,0,0,1,6.96,14.248

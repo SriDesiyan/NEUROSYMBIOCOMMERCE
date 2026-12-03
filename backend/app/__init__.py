@@ -1,0 +1,1 @@
+"""NeuroSymbioCommerce backend application package."""
